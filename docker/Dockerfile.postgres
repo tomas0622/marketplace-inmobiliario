@@ -1,0 +1,10 @@
+# Imagen base con PostGIS, le añadimos pgvector
+FROM postgis/postgis:16-3.4
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Instalar pgvector desde los paquetes de PostgreSQL
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      postgresql-16-pgvector && \
+    rm -rf /var/lib/apt/lists/*

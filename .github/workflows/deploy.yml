@@ -1,0 +1,26 @@
+# ===================================================================
+# Deploy Pipeline — Marketplace Inmobiliario
+# Placeholder: se completa cuando se configure Coolify en Hetzner
+# ===================================================================
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    if: false # DESACTIVADO hasta configurar Coolify
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # TODO: Configurar webhook de Coolify o SSH deploy
+      - name: Trigger Coolify Deployment
+        run: |
+          echo "Deploy pipeline pendiente de configuración"
+          # curl -X POST ${{ secrets.COOLIFY_WEBHOOK_URL }}

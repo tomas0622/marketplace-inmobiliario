@@ -1,0 +1,78 @@
+# ===================================================================
+# Docker Compose — Marketplace Inmobiliario
+# ===================================================================
+# Desarrollo local: docker compose -f docker/docker-compose.yml up postgres
+# Producción:       docker compose -f docker/docker-compose.yml up -d
+# ===================================================================
+
+services:
+  # ---------------------------------------------------------------
+  # PostgreSQL con PostGIS y pgvector
+  # ---------------------------------------------------------------
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: marketplace-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marketplace
+      POSTGRES_PASSWORD: marketplace_dev_password
+      POSTGRES_DB: marketplace_inmobiliario
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-extensions.sql:/docker-entrypoint-initdb.d/01-extensions.sql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U marketplace -d marketplace_inmobiliario']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------
+  # API (NestJS) — solo para producción/staging
+  # En desarrollo, corre con 'pnpm --filter @marketplace-inmobiliario/api dev'
+  # ---------------------------------------------------------------
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    container_name: marketplace-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=production
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_USERNAME=marketplace
+      - DATABASE_PASSWORD=marketplace_dev_password
+      - DATABASE_NAME=marketplace_inmobiliario
+    ports:
+      - '3001:3001'
+    profiles:
+      - production
+
+  # ---------------------------------------------------------------
+  # Web (Next.js) — solo para producción/staging
+  # En desarrollo, corre con 'pnpm --filter @marketplace-inmobiliario/web dev'
+  # ---------------------------------------------------------------
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+    container_name: marketplace-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://api:3001
+    ports:
+      - '3000:3000'
+    profiles:
+      - production
+
+volumes:
+  pgdata:
+    driver: local
