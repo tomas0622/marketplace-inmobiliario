@@ -7,7 +7,11 @@ import {
   CreateDateColumn,
   Index,
 } from 'typeorm';
-import { PropertyType, PropertyStatus } from '@marketplace-inmobiliario/shared-types';
+import {
+  PropertyType,
+  PropertyStatus,
+  TransactionType,
+} from '@marketplace-inmobiliario/shared-types';
 import { User } from '../../users/entities/user.entity';
 import { Company } from '../../companies/entities/company.entity';
 
@@ -41,6 +45,18 @@ export class Property {
   @Column({ type: 'enum', enum: PropertyType })
   type: PropertyType;
 
+  @Column({ type: 'enum', enum: TransactionType, default: TransactionType.VENTA })
+  transaction_type: TransactionType;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  city: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  neighborhood: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  address: string | null;
+
   @Column({ type: 'varchar', length: 255 })
   title: string;
 
@@ -49,6 +65,9 @@ export class Property {
 
   @Column({ type: 'decimal', precision: 15, scale: 2 })
   price: number;
+
+  @Column({ type: 'text', array: true, default: [] })
+  images: string[];
 
   /**
    * Ubicación geográfica como punto PostGIS.
@@ -65,6 +84,13 @@ export class Property {
   })
   @Index({ spatial: true })
   location: object | null;
+
+  /**
+   * Si es true, la propiedad no mostrará su dirección exacta en el mapa público,
+   * sino un radio/círculo aproximado por motivos de privacidad.
+   */
+  @Column({ type: 'boolean', default: false })
+  is_approximate_location: boolean;
 
   @Column({ type: 'int', default: 0 })
   bedrooms: number;

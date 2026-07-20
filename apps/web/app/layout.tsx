@@ -1,69 +1,44 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Geist, Geist_Mono, Playfair_Display } from 'next/font/google';
 import './globals.css';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 
-/**
- * Inter — Tipografía principal del proyecto.
- *
- * Next.js descarga la fuente en build time y la sirve desde el
- * mismo dominio (sin llamadas a Google Fonts en cada visita).
- * Esto mejora el rendimiento (Web Vitals) y la privacidad.
- */
-const inter = Inter({
+const geistSans = Geist({
+  variable: '--font-geist-sans',
   subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
 });
 
-/**
- * Metadata SEO — se aplica a TODAS las páginas como base.
- * Cada página puede sobreescribirla con su propio export de metadata.
- */
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
+});
+
+const playfair = Playfair_Display({
+  variable: '--font-playfair',
+  subsets: ['latin'],
+});
+
 export const metadata: Metadata = {
-  title: {
-    default: 'Marketplace Inmobiliario | Encuentra tu hogar ideal en Colombia',
-    template: '%s | Marketplace Inmobiliario',
-  },
-  description:
-    'Plataforma líder en Colombia para comprar, vender y arrendar inmuebles. Casas, apartamentos, fincas y apartaestudios con vendedores verificados.',
-  keywords: [
-    'inmuebles Colombia',
-    'casas en venta',
-    'apartamentos Medellín',
-    'fincas Antioquia',
-    'marketplace inmobiliario',
-    'arriendo Colombia',
-  ],
-  authors: [{ name: 'Marketplace Inmobiliario' }],
-  openGraph: {
-    type: 'website',
-    locale: 'es_CO',
-    siteName: 'Marketplace Inmobiliario',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  title: 'Mercado Inmobiliario',
+  description: 'Tu próximo hogar, a un mensaje de distancia',
 };
 
-/**
- * RootLayout — Layout raíz que envuelve TODAS las páginas.
- *
- * En Next.js App Router, el layout.tsx es el equivalente al
- * _app.tsx de Pages Router. Aquí van:
- * - Fuentes globales
- * - Estilos globales (CSS)
- * - Metadata SEO base
- * - Providers (autenticación, temas, etc.) — se añaden en Paso 4
- */
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={inter.variable}>
-      <body className="bg-surface-50 text-surface-900 min-h-screen">{children}</body>
+    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable}`}>
+      <head>
+        <link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet" />
+      </head>
+      <body className="antialiased flex flex-col min-h-screen font-sans">
+        <Navbar />
+        <main className="flex-grow">{children}</main>
+        <Footer />
+      </body>
     </html>
   );
 }

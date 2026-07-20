@@ -15,7 +15,8 @@ import { PaymentsModule } from './modules/payments/payments.module';
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { ReviewsModule } from './modules/reviews/reviews.module';
 import { LeadsModule } from './modules/leads/leads.module';
-
+import { ChatModule } from './modules/chat/chat.module';
+import { SearchModule } from './modules/search/search.module';
 /**
  * AppModule — Módulo raíz de la aplicación.
  *
@@ -84,6 +85,8 @@ import { LeadsModule } from './modules/leads/leads.module';
     SubscriptionsModule,
     ReviewsModule,
     LeadsModule,
+    ChatModule,
+    SearchModule,
   ],
   providers: [
     // Aplica el rate limiting a TODOS los endpoints globalmente

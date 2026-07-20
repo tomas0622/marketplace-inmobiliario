@@ -29,12 +29,19 @@ export enum DocumentType {
 
 // --- Propiedades ---
 
+/** Tipos de transacción */
+export enum TransactionType {
+  VENTA = 'venta',
+  ARRIENDO = 'arriendo',
+}
+
 /** Tipos de inmueble disponibles en la plataforma */
 export enum PropertyType {
   CASA = 'casa',
   APARTAMENTO = 'apartamento',
   FINCA = 'finca',
   APARTAESTUDIO = 'apartaestudio',
+  HABITACION = 'habitacion',
 }
 
 /** Estados del ciclo de vida de una publicación */
