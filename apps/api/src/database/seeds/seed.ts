@@ -1,14 +1,11 @@
 import { DataSource } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
 dotenv.config({
   path: path.resolve(
-    __dirname,
-    '..',
-    '..',
-    '..',
+    process.cwd(),
     '..',
     '..',
     process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
@@ -233,9 +230,9 @@ async function seed() {
         await queryRunner.query(
           `
           INSERT INTO kyc_verifications (id, user_id, step, status, provider_reference, verified_at)
-          VALUES (uuid_generate_v4(), $1, $2, 'approved', 'mock_ref_' || $2, NOW())
+          VALUES (uuid_generate_v4(), $1, $2, 'approved', $3, NOW())
         `,
-          [vendedorId, step],
+          [vendedorId, step, `mock_ref_${step}`],
         );
       }
       console.log('✅ KYC creado');

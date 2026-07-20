@@ -1,0 +1,124 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class InitialMigration1784526850300 implements MigrationInterface {
+    name = 'InitialMigration1784526850300'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE TYPE "public"."users_role_enum" AS ENUM('comprador', 'vendedor_independiente', 'inmobiliaria', 'admin')`);
+        await queryRunner.query(`CREATE TYPE "public"."users_document_type_enum" AS ENUM('cedula', 'nit')`);
+        await queryRunner.query(`CREATE TABLE "users" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "email" character varying(255) NOT NULL, "password_hash" character varying(255) NOT NULL, "role" "public"."users_role_enum" NOT NULL DEFAULT 'comprador', "full_name" character varying(255) NOT NULL, "phone" character varying(20), "document_type" "public"."users_document_type_enum", "document_number" character varying(512), "data_consent" boolean NOT NULL DEFAULT false, "data_consent_at" TIMESTAMP, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "UQ_97672ac88f789774dd47f7c8be3" UNIQUE ("email"), CONSTRAINT "UQ_5f6c1b67ac12a1e7eb454a48e59" UNIQUE ("document_number"), CONSTRAINT "PK_a3ffb1c0c8416b9fc6f907b7433" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_97672ac88f789774dd47f7c8be" ON "users" ("email") `);
+        await queryRunner.query(`CREATE INDEX "IDX_5f6c1b67ac12a1e7eb454a48e5" ON "users" ("document_number") `);
+        await queryRunner.query(`CREATE TABLE "audit_logs" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "user_id" uuid NOT NULL, "action" character varying(100) NOT NULL, "entity_type" character varying(50) NOT NULL, "metadata" jsonb, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_1bb179d048bbc581caa3b013439" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_cee5459245f652b75eb2759b4c" ON "audit_logs" ("action") `);
+        await queryRunner.query(`CREATE TABLE "companies" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "legal_rep_user_id" uuid NOT NULL, "nit" character varying(20) NOT NULL, "business_name" character varying(255) NOT NULL, "camara_comercio_reference" character varying(255), "verified" boolean NOT NULL DEFAULT false, CONSTRAINT "UQ_ed61d4dcafb6fe0f595f5e0cbd0" UNIQUE ("nit"), CONSTRAINT "REL_ca19521813dd72b15bc711675a" UNIQUE ("legal_rep_user_id"), CONSTRAINT "PK_d4bc3e82a314fa9e29f652c2c22" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."subscriptions_plan_enum" AS ENUM('basico', 'profesional', 'premium')`);
+        await queryRunner.query(`CREATE TYPE "public"."subscriptions_status_enum" AS ENUM('trial', 'active', 'cancelled', 'expired')`);
+        await queryRunner.query(`CREATE TABLE "subscriptions" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "company_id" uuid NOT NULL, "plan" "public"."subscriptions_plan_enum" NOT NULL, "status" "public"."subscriptions_status_enum" NOT NULL DEFAULT 'trial', "trial_ends_at" TIMESTAMP, "wompi_payment_source_token" character varying(255), "listings_limit" integer NOT NULL DEFAULT '10', CONSTRAINT "PK_a87248d73155605cf782be9ee5e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."trial_usage_trial_type_enum" AS ENUM('inmobiliaria_30_dias', 'persona_primera_publicacion_gratis')`);
+        await queryRunner.query(`CREATE TABLE "trial_usage" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "document_number" character varying(512) NOT NULL, "trial_type" "public"."trial_usage_trial_type_enum" NOT NULL, "used_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "UQ_6b7306ba8be1ca93b9b63cec8d8" UNIQUE ("document_number"), CONSTRAINT "PK_ca1323c9f992ddf997f67e537fa" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_6b7306ba8be1ca93b9b63cec8d" ON "trial_usage" ("document_number") `);
+        await queryRunner.query(`CREATE TABLE "reviews" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "reviewer_id" uuid NOT NULL, "reviewed_user_id" uuid NOT NULL, "rating" integer NOT NULL, "comment" text, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_231ae565c273ee700b283f15c1d" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."properties_type_enum" AS ENUM('casa', 'apartamento', 'finca', 'apartaestudio')`);
+        await queryRunner.query(`CREATE TYPE "public"."properties_status_enum" AS ENUM('draft', 'published', 'paused', 'sold', 'rented')`);
+        await queryRunner.query(`CREATE TABLE "properties" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "owner_id" uuid NOT NULL, "company_id" uuid, "type" "public"."properties_type_enum" NOT NULL, "title" character varying(255) NOT NULL, "description" text, "price" numeric(15,2) NOT NULL, "location" geometry(Point,4326), "bedrooms" integer NOT NULL DEFAULT '0', "bathrooms" integer NOT NULL DEFAULT '0', "area_m2" numeric(10,2), "status" "public"."properties_status_enum" NOT NULL DEFAULT 'draft', "embedding" character varying, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_2d83bfa0b9fcd45dee1785af44d" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_f90c3214044df8bbf79a0ff222" ON "properties" USING GiST ("location") `);
+        await queryRunner.query(`CREATE TABLE "tour_scenes" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "property_id" uuid NOT NULL, "room_name" character varying(100) NOT NULL, "image_url" character varying(500) NOT NULL, "order" integer NOT NULL DEFAULT '0', CONSTRAINT "PK_d00cd3927575868c5449a87ed16" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "property_views" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "property_id" uuid NOT NULL, "user_id" uuid, "viewed_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_af59c050eb84bbf1700199d5f1a" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."property_pois_poi_type_enum" AS ENUM('colegio', 'supermercado', 'parque', 'transporte')`);
+        await queryRunner.query(`CREATE TABLE "property_pois" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "property_id" uuid NOT NULL, "poi_type" "public"."property_pois_poi_type_enum" NOT NULL, "name" character varying(255) NOT NULL, "distance_meters" integer NOT NULL, "source" character varying(50) NOT NULL DEFAULT 'google_places', "fetched_at" TIMESTAMP NOT NULL, CONSTRAINT "PK_edb33f20fb71ed82c18df4391f6" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "property_images" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "property_id" uuid NOT NULL, "cloudinary_url" character varying(500) NOT NULL, "order" integer NOT NULL DEFAULT '0', CONSTRAINT "PK_317c3774ee70c26d70c4f80e200" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "tour_hotspots" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "from_scene_id" uuid NOT NULL, "to_scene_id" uuid NOT NULL, "yaw" double precision NOT NULL, "pitch" double precision NOT NULL, CONSTRAINT "PK_f0e5ab57c730c571e85f94a1f1c" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."payments_type_enum" AS ENUM('publicacion', 'suscripcion')`);
+        await queryRunner.query(`CREATE TYPE "public"."payments_status_enum" AS ENUM('pending', 'approved', 'declined', 'refunded')`);
+        await queryRunner.query(`CREATE TABLE "payments" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "user_id" uuid NOT NULL, "property_id" uuid, "type" "public"."payments_type_enum" NOT NULL, "amount" numeric(15,2) NOT NULL, "wompi_transaction_id" character varying(255), "status" "public"."payments_status_enum" NOT NULL DEFAULT 'pending', "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_197ab7af18c93fbb0c9b28b4a59" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "leads" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "property_id" uuid NOT NULL, "buyer_id" uuid, "contact_method" character varying(50) NOT NULL DEFAULT 'whatsapp', "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_cd102ed7a9a4ca7d4d8bfeba406" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."chat_messages_role_enum" AS ENUM('user', 'assistant')`);
+        await queryRunner.query(`CREATE TABLE "chat_messages" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "property_id" uuid NOT NULL, "user_id" uuid NOT NULL, "role" "public"."chat_messages_role_enum" NOT NULL, "content" text NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_40c55ee0e571e268b0d3cd37d10" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."kyc_verifications_step_enum" AS ENUM('document', 'biometric', 'registry_check')`);
+        await queryRunner.query(`CREATE TYPE "public"."kyc_verifications_status_enum" AS ENUM('pending', 'approved', 'rejected')`);
+        await queryRunner.query(`CREATE TABLE "kyc_verifications" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "user_id" uuid NOT NULL, "step" "public"."kyc_verifications_step_enum" NOT NULL, "status" "public"."kyc_verifications_status_enum" NOT NULL DEFAULT 'pending', "provider_reference" character varying(255), "verified_at" TIMESTAMP, "created_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_57b7c6b141dd225ce5dc95d7fb0" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_05868355a2e34dd78b67f41483" ON "kyc_verifications" ("user_id", "step") `);
+        await queryRunner.query(`ALTER TABLE "audit_logs" ADD CONSTRAINT "FK_bd2726fd31b35443f2245b93ba0" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "companies" ADD CONSTRAINT "FK_ca19521813dd72b15bc711675ad" FOREIGN KEY ("legal_rep_user_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "subscriptions" ADD CONSTRAINT "FK_7e3cc01c420db5151aa21360358" FOREIGN KEY ("company_id") REFERENCES "companies"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "reviews" ADD CONSTRAINT "FK_92e950a2513a79bb3fab273c92e" FOREIGN KEY ("reviewer_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "reviews" ADD CONSTRAINT "FK_f46ea67dc2809872299d3a6f807" FOREIGN KEY ("reviewed_user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "properties" ADD CONSTRAINT "FK_797b76e2d11a5bf755127d1aa67" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "properties" ADD CONSTRAINT "FK_6eba5305834daf2ef6746fc8500" FOREIGN KEY ("company_id") REFERENCES "companies"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "tour_scenes" ADD CONSTRAINT "FK_cabce94a319dbfc323d727e6d85" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "property_views" ADD CONSTRAINT "FK_0b9c30804d82d6b8245669d005a" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "property_views" ADD CONSTRAINT "FK_691523b62adaee92dd000c31879" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "property_pois" ADD CONSTRAINT "FK_5d7d5ecfc8f92e5aece2027a66c" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "property_images" ADD CONSTRAINT "FK_162a7701665354b4751ffb835e4" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "tour_hotspots" ADD CONSTRAINT "FK_92371e4be136a3fb549122a1699" FOREIGN KEY ("from_scene_id") REFERENCES "tour_scenes"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "tour_hotspots" ADD CONSTRAINT "FK_b8d490db25c343e7dd94c57c0fd" FOREIGN KEY ("to_scene_id") REFERENCES "tour_scenes"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "payments" ADD CONSTRAINT "FK_427785468fb7d2733f59e7d7d39" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "payments" ADD CONSTRAINT "FK_c22819af2bbca819444f4f7aa76" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "leads" ADD CONSTRAINT "FK_944e19e85c2bab99936ed423555" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "leads" ADD CONSTRAINT "FK_a7e6d5f408e850c50f43ff5e96c" FOREIGN KEY ("buyer_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "chat_messages" ADD CONSTRAINT "FK_b52f581ac2dc2027464feab7442" FOREIGN KEY ("property_id") REFERENCES "properties"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "chat_messages" ADD CONSTRAINT "FK_5588b6cea298cedec7063c0d33e" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "kyc_verifications" ADD CONSTRAINT "FK_1e23c7821d740b4881f773c39aa" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "kyc_verifications" DROP CONSTRAINT "FK_1e23c7821d740b4881f773c39aa"`);
+        await queryRunner.query(`ALTER TABLE "chat_messages" DROP CONSTRAINT "FK_5588b6cea298cedec7063c0d33e"`);
+        await queryRunner.query(`ALTER TABLE "chat_messages" DROP CONSTRAINT "FK_b52f581ac2dc2027464feab7442"`);
+        await queryRunner.query(`ALTER TABLE "leads" DROP CONSTRAINT "FK_a7e6d5f408e850c50f43ff5e96c"`);
+        await queryRunner.query(`ALTER TABLE "leads" DROP CONSTRAINT "FK_944e19e85c2bab99936ed423555"`);
+        await queryRunner.query(`ALTER TABLE "payments" DROP CONSTRAINT "FK_c22819af2bbca819444f4f7aa76"`);
+        await queryRunner.query(`ALTER TABLE "payments" DROP CONSTRAINT "FK_427785468fb7d2733f59e7d7d39"`);
+        await queryRunner.query(`ALTER TABLE "tour_hotspots" DROP CONSTRAINT "FK_b8d490db25c343e7dd94c57c0fd"`);
+        await queryRunner.query(`ALTER TABLE "tour_hotspots" DROP CONSTRAINT "FK_92371e4be136a3fb549122a1699"`);
+        await queryRunner.query(`ALTER TABLE "property_images" DROP CONSTRAINT "FK_162a7701665354b4751ffb835e4"`);
+        await queryRunner.query(`ALTER TABLE "property_pois" DROP CONSTRAINT "FK_5d7d5ecfc8f92e5aece2027a66c"`);
+        await queryRunner.query(`ALTER TABLE "property_views" DROP CONSTRAINT "FK_691523b62adaee92dd000c31879"`);
+        await queryRunner.query(`ALTER TABLE "property_views" DROP CONSTRAINT "FK_0b9c30804d82d6b8245669d005a"`);
+        await queryRunner.query(`ALTER TABLE "tour_scenes" DROP CONSTRAINT "FK_cabce94a319dbfc323d727e6d85"`);
+        await queryRunner.query(`ALTER TABLE "properties" DROP CONSTRAINT "FK_6eba5305834daf2ef6746fc8500"`);
+        await queryRunner.query(`ALTER TABLE "properties" DROP CONSTRAINT "FK_797b76e2d11a5bf755127d1aa67"`);
+        await queryRunner.query(`ALTER TABLE "reviews" DROP CONSTRAINT "FK_f46ea67dc2809872299d3a6f807"`);
+        await queryRunner.query(`ALTER TABLE "reviews" DROP CONSTRAINT "FK_92e950a2513a79bb3fab273c92e"`);
+        await queryRunner.query(`ALTER TABLE "subscriptions" DROP CONSTRAINT "FK_7e3cc01c420db5151aa21360358"`);
+        await queryRunner.query(`ALTER TABLE "companies" DROP CONSTRAINT "FK_ca19521813dd72b15bc711675ad"`);
+        await queryRunner.query(`ALTER TABLE "audit_logs" DROP CONSTRAINT "FK_bd2726fd31b35443f2245b93ba0"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_05868355a2e34dd78b67f41483"`);
+        await queryRunner.query(`DROP TABLE "kyc_verifications"`);
+        await queryRunner.query(`DROP TYPE "public"."kyc_verifications_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."kyc_verifications_step_enum"`);
+        await queryRunner.query(`DROP TABLE "chat_messages"`);
+        await queryRunner.query(`DROP TYPE "public"."chat_messages_role_enum"`);
+        await queryRunner.query(`DROP TABLE "leads"`);
+        await queryRunner.query(`DROP TABLE "payments"`);
+        await queryRunner.query(`DROP TYPE "public"."payments_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."payments_type_enum"`);
+        await queryRunner.query(`DROP TABLE "tour_hotspots"`);
+        await queryRunner.query(`DROP TABLE "property_images"`);
+        await queryRunner.query(`DROP TABLE "property_pois"`);
+        await queryRunner.query(`DROP TYPE "public"."property_pois_poi_type_enum"`);
+        await queryRunner.query(`DROP TABLE "property_views"`);
+        await queryRunner.query(`DROP TABLE "tour_scenes"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_f90c3214044df8bbf79a0ff222"`);
+        await queryRunner.query(`DROP TABLE "properties"`);
+        await queryRunner.query(`DROP TYPE "public"."properties_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."properties_type_enum"`);
+        await queryRunner.query(`DROP TABLE "reviews"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_6b7306ba8be1ca93b9b63cec8d"`);
+        await queryRunner.query(`DROP TABLE "trial_usage"`);
+        await queryRunner.query(`DROP TYPE "public"."trial_usage_trial_type_enum"`);
+        await queryRunner.query(`DROP TABLE "subscriptions"`);
+        await queryRunner.query(`DROP TYPE "public"."subscriptions_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."subscriptions_plan_enum"`);
+        await queryRunner.query(`DROP TABLE "companies"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_cee5459245f652b75eb2759b4c"`);
+        await queryRunner.query(`DROP TABLE "audit_logs"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_5f6c1b67ac12a1e7eb454a48e5"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_97672ac88f789774dd47f7c8be"`);
+        await queryRunner.query(`DROP TABLE "users"`);
+        await queryRunner.query(`DROP TYPE "public"."users_document_type_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."users_role_enum"`);
+    }
+
+}

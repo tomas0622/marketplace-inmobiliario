@@ -5,9 +5,7 @@ import * as path from 'path';
 // Cargar variables de entorno para el CLI de TypeORM
 dotenv.config({
   path: path.resolve(
-    __dirname,
-    '..',
-    '..',
+    process.cwd(),
     '..',
     '..',
     process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
