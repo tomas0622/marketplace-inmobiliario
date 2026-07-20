@@ -4,6 +4,7 @@
 # Desarrollo local: docker compose -f docker/docker-compose.yml up postgres
 # Producción:       docker compose -f docker/docker-compose.yml up -d
 # ===================================================================
+name: marketplace-inmobiliario
 
 services:
   # ---------------------------------------------------------------
