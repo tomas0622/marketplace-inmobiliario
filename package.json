@@ -9,8 +9,8 @@
   },
   "packageManager": "pnpm@9.15.4",
   "scripts": {
-    "dev": "pnpm --parallel --filter \"apps/*\" dev",
-    "build": "pnpm --filter \"packages/*\" build && pnpm --filter \"apps/*\" build",
+    "dev": "pnpm --parallel --filter @marketplace-inmobiliario/api --filter @marketplace-inmobiliario/web dev",
+    "build": "pnpm --filter @marketplace-inmobiliario/shared-types build && pnpm --filter @marketplace-inmobiliario/api --filter @marketplace-inmobiliario/web build",
     "lint": "pnpm -r lint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md}\"",
