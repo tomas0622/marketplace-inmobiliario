@@ -1,10 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from 'typeorm';
 import { SubscriptionPlan, SubscriptionStatus } from '@marketplace-inmobiliario/shared-types';
 import { Company } from '../../companies/entities/company.entity';
 

@@ -31,7 +31,12 @@ async function bootstrap() {
           scriptSrc: ["'self'", 'https://api.mapbox.com', 'https://checkout.wompi.co'],
           styleSrc: ["'self'", "'unsafe-inline'", 'https://api.mapbox.com'],
           imgSrc: ["'self'", 'data:', 'https://res.cloudinary.com', 'https://*.mapbox.com'],
-          connectSrc: ["'self'", 'https://api.mapbox.com', 'https://sandbox.wompi.co', 'https://production.wompi.co'],
+          connectSrc: [
+            "'self'",
+            'https://api.mapbox.com',
+            'https://sandbox.wompi.co',
+            'https://production.wompi.co',
+          ],
         },
       },
     }),
@@ -40,9 +45,10 @@ async function bootstrap() {
   // --- CORS ---
   // Solo el frontend puede hacer requests al API
   app.enableCors({
-    origin: process.env.NODE_ENV === 'production'
-      ? [process.env.FRONTEND_URL || 'https://tudominio.com']
-      : ['http://localhost:3000'], // Next.js en desarrollo
+    origin:
+      process.env.NODE_ENV === 'production'
+        ? [process.env.FRONTEND_URL || 'https://tudominio.com']
+        : ['http://localhost:3000'], // Next.js en desarrollo
     credentials: true,
   });
 

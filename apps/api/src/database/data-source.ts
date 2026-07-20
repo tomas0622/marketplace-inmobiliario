@@ -3,7 +3,16 @@ import * as dotenv from 'dotenv';
 import * as path from 'path';
 
 // Cargar variables de entorno para el CLI de TypeORM
-dotenv.config({ path: path.resolve(__dirname, '..', '..', '..', '..', process.env.NODE_ENV === 'test' ? '.env.test' : '.env') });
+dotenv.config({
+  path: path.resolve(
+    __dirname,
+    '..',
+    '..',
+    '..',
+    '..',
+    process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
+  ),
+});
 
 /**
  * DataSource — Conexión a la base de datos para el CLI de TypeORM.

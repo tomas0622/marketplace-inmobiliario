@@ -6,7 +6,6 @@ import {
   JoinColumn,
   CreateDateColumn,
 } from 'typeorm';
-import { ContactMethod } from '@marketplace-inmobiliario/shared-types';
 import { Property } from '../../properties/entities/property.entity';
 import { User } from '../../users/entities/user.entity';
 

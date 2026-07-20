@@ -3,7 +3,17 @@ import * as bcrypt from 'bcrypt';
 import * as dotenv from 'dotenv';
 import * as path from 'path';
 
-dotenv.config({ path: path.resolve(__dirname, '..', '..', '..', '..', '..', process.env.NODE_ENV === 'test' ? '.env.test' : '.env') });
+dotenv.config({
+  path: path.resolve(
+    __dirname,
+    '..',
+    '..',
+    '..',
+    '..',
+    '..',
+    process.env.NODE_ENV === 'test' ? '.env.test' : '.env',
+  ),
+});
 
 /**
  * Seed — Datos de desarrollo para pruebas locales.
@@ -39,7 +49,8 @@ async function seed() {
     console.log('👤 Creando usuarios...');
 
     // Admin
-    await queryRunner.query(`
+    await queryRunner.query(
+      `
       INSERT INTO users (id, email, password_hash, role, full_name, phone, document_type, document_number, data_consent, data_consent_at)
       VALUES (
         uuid_generate_v4(), 'admin@marketplace.com', $1, 'admin',
@@ -47,10 +58,13 @@ async function seed() {
         true, NOW()
       )
       ON CONFLICT (email) DO NOTHING
-    `, [passwordHash]);
+    `,
+      [passwordHash],
+    );
 
     // Vendedor Independiente verificado
-    await queryRunner.query(`
+    await queryRunner.query(
+      `
       INSERT INTO users (id, email, password_hash, role, full_name, phone, document_type, document_number, data_consent, data_consent_at)
       VALUES (
         uuid_generate_v4(), 'vendedor@ejemplo.com', $1, 'vendedor_independiente',
@@ -58,10 +72,13 @@ async function seed() {
         true, NOW()
       )
       ON CONFLICT (email) DO NOTHING
-    `, [passwordHash]);
+    `,
+      [passwordHash],
+    );
 
     // Vendedor sin verificar
-    await queryRunner.query(`
+    await queryRunner.query(
+      `
       INSERT INTO users (id, email, password_hash, role, full_name, phone, document_type, document_number, data_consent, data_consent_at)
       VALUES (
         uuid_generate_v4(), 'vendedor2@ejemplo.com', $1, 'vendedor_independiente',
@@ -69,10 +86,13 @@ async function seed() {
         true, NOW()
       )
       ON CONFLICT (email) DO NOTHING
-    `, [passwordHash]);
+    `,
+      [passwordHash],
+    );
 
     // Comprador
-    await queryRunner.query(`
+    await queryRunner.query(
+      `
       INSERT INTO users (id, email, password_hash, role, full_name, phone, document_type, document_number, data_consent, data_consent_at)
       VALUES (
         uuid_generate_v4(), 'comprador@ejemplo.com', $1, 'comprador',
@@ -80,10 +100,13 @@ async function seed() {
         true, NOW()
       )
       ON CONFLICT (email) DO NOTHING
-    `, [passwordHash]);
+    `,
+      [passwordHash],
+    );
 
     // Representante legal inmobiliaria
-    await queryRunner.query(`
+    await queryRunner.query(
+      `
       INSERT INTO users (id, email, password_hash, role, full_name, phone, document_type, document_number, data_consent, data_consent_at)
       VALUES (
         uuid_generate_v4(), 'inmobiliaria@ejemplo.com', $1, 'inmobiliaria',
@@ -91,7 +114,9 @@ async function seed() {
         true, NOW()
       )
       ON CONFLICT (email) DO NOTHING
-    `, [passwordHash]);
+    `,
+      [passwordHash],
+    );
 
     console.log('✅ Usuarios creados');
 
@@ -99,7 +124,7 @@ async function seed() {
     console.log('🏠 Creando propiedades de ejemplo...');
 
     const vendedorResult = await queryRunner.query(
-      `SELECT id FROM users WHERE email = 'vendedor@ejemplo.com' LIMIT 1`
+      `SELECT id FROM users WHERE email = 'vendedor@ejemplo.com' LIMIT 1`,
     );
 
     if (vendedorResult.length > 0) {
@@ -109,74 +134,94 @@ async function seed() {
         {
           type: 'apartamento',
           title: 'Apartamento moderno en El Poblado',
-          description: 'Hermoso apartamento de 85m² en el corazón de El Poblado, Medellín. Acabados de alta gama, cocina integral, balcón con vista a la ciudad. A 5 minutos del Parque Lleras.',
+          description:
+            'Hermoso apartamento de 85m² en el corazón de El Poblado, Medellín. Acabados de alta gama, cocina integral, balcón con vista a la ciudad. A 5 minutos del Parque Lleras.',
           price: 380000000,
           lat: 6.2086,
           lng: -75.5659,
           bedrooms: 2,
           bathrooms: 2,
           area: 85,
-          status: 'published'
+          status: 'published',
         },
         {
           type: 'casa',
           title: 'Casa campestre en Envigado',
-          description: 'Amplia casa campestre de 250m² con jardín, piscina privada y zona BBQ. Ubicada en zona tranquila de Envigado, ideal para familias. 3 niveles, garaje doble.',
+          description:
+            'Amplia casa campestre de 250m² con jardín, piscina privada y zona BBQ. Ubicada en zona tranquila de Envigado, ideal para familias. 3 niveles, garaje doble.',
           price: 720000000,
           lat: 6.1743,
           lng: -75.5753,
           bedrooms: 4,
           bathrooms: 3,
           area: 250,
-          status: 'published'
+          status: 'published',
         },
         {
           type: 'apartaestudio',
           title: 'Apartaestudio cerca a la UdeA',
-          description: 'Apartaestudio amoblado de 35m² perfecto para estudiantes. Cerca de la Universidad de Antioquia y estación del Metro Universidad.',
+          description:
+            'Apartaestudio amoblado de 35m² perfecto para estudiantes. Cerca de la Universidad de Antioquia y estación del Metro Universidad.',
           price: 850000,
           lat: 6.2674,
           lng: -75.5681,
           bedrooms: 1,
           bathrooms: 1,
           area: 35,
-          status: 'published'
+          status: 'published',
         },
         {
           type: 'finca',
           title: 'Finca recreativa en Santa Fe de Antioquia',
-          description: 'Espectacular finca de 5.000m² con piscina, kiosco, cancha de fútbol y 8 habitaciones. Clima cálido, a 1 hora de Medellín por la vía al mar.',
+          description:
+            'Espectacular finca de 5.000m² con piscina, kiosco, cancha de fútbol y 8 habitaciones. Clima cálido, a 1 hora de Medellín por la vía al mar.',
           price: 1200000000,
           lat: 6.5567,
           lng: -75.8272,
           bedrooms: 8,
           bathrooms: 5,
           area: 5000,
-          status: 'published'
+          status: 'published',
         },
         {
           type: 'apartamento',
           title: 'Penthouse en Laureles con terraza',
-          description: 'Lujoso penthouse de 120m² en el barrio Laureles. Terraza privada de 40m², vista panorámica, 2 parqueaderos. Zona gastronómica a pie.',
+          description:
+            'Lujoso penthouse de 120m² en el barrio Laureles. Terraza privada de 40m², vista panorámica, 2 parqueaderos. Zona gastronómica a pie.',
           price: 550000000,
           lat: 6.2446,
           lng: -75.5916,
           bedrooms: 3,
           bathrooms: 2,
           area: 120,
-          status: 'published'
+          status: 'published',
         },
       ];
 
       for (const prop of properties) {
-        await queryRunner.query(`
+        await queryRunner.query(
+          `
           INSERT INTO properties (id, owner_id, type, title, description, price, location, bedrooms, bathrooms, area_m2, status)
           VALUES (
             uuid_generate_v4(), $1, $2, $3, $4, $5,
             ST_SetSRID(ST_MakePoint($6, $7), 4326),
             $8, $9, $10, $11
           )
-        `, [vendedorId, prop.type, prop.title, prop.description, prop.price, prop.lng, prop.lat, prop.bedrooms, prop.bathrooms, prop.area, prop.status]);
+        `,
+          [
+            vendedorId,
+            prop.type,
+            prop.title,
+            prop.description,
+            prop.price,
+            prop.lng,
+            prop.lat,
+            prop.bedrooms,
+            prop.bathrooms,
+            prop.area,
+            prop.status,
+          ],
+        );
       }
 
       console.log('✅ Propiedades creadas');
@@ -185,17 +230,19 @@ async function seed() {
       console.log('🔐 Creando verificaciones KYC...');
       const steps = ['document', 'biometric', 'registry_check'];
       for (const step of steps) {
-        await queryRunner.query(`
+        await queryRunner.query(
+          `
           INSERT INTO kyc_verifications (id, user_id, step, status, provider_reference, verified_at)
           VALUES (uuid_generate_v4(), $1, $2, 'approved', 'mock_ref_' || $2, NOW())
-        `, [vendedorId, step]);
+        `,
+          [vendedorId, step],
+        );
       }
       console.log('✅ KYC creado');
     }
 
     await queryRunner.commitTransaction();
     console.log('\n🎉 Seed completado exitosamente');
-
   } catch (error) {
     await queryRunner.rollbackTransaction();
     console.error('❌ Error en seed:', error);

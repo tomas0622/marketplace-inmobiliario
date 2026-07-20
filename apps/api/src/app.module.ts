@@ -67,10 +67,12 @@ import { LeadsModule } from './modules/leads/leads.module';
     // Protege contra ataques de fuerza bruta y abuso.
     // ttl: ventana de tiempo en milisegundos
     // limit: máximo de requests por ventana
-    ThrottlerModule.forRoot([{
-      ttl: 60000,  // 1 minuto
-      limit: 100,  // máx 100 requests por minuto por IP
-    }]),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000, // 1 minuto
+        limit: 100, // máx 100 requests por minuto por IP
+      },
+    ]),
 
     // --- Feature Modules (Fase 1) ---
     AuthModule,
